@@ -1,0 +1,25 @@
+<div class="form-control w-full">
+  <label class="label">
+    <span class="label-text font-medium">{{ field.label }}{% if field.field.required %} *{% endif %}</span>
+  </label>
+  {% if field.field.widget.input_type == 'select' %}
+    <select name="{{ field.html_name }}" class="select select-bordered w-full {% if field.errors %}select-error{% endif %}">
+      {% for val, label in field.field.choices %}
+      <option value="{{ val }}" {% if val == field.value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  {% elif field.field.widget.input_type == 'textarea' %}
+    <textarea name="{{ field.html_name }}" class="textarea textarea-bordered w-full {% if field.errors %}textarea-error{% endif %}" rows="3">{{ field.value|default:"" }}</textarea>
+  {% elif field.field.widget.input_type == 'checkbox' %}
+    <input type="checkbox" name="{{ field.html_name }}" class="toggle toggle-primary" {% if field.value %}checked{% endif %}>
+  {% else %}
+    <input type="{{ field.field.widget.input_type|default:'text' }}"
+           name="{{ field.html_name }}"
+           value="{{ field.value|default:'' }}"
+           class="input input-bordered w-full {% if field.errors %}input-error{% endif %}"
+           {% if field.field.required %}required{% endif %}>
+  {% endif %}
+  {% for error in field.errors %}
+  <label class="label"><span class="label-text-alt text-error">{{ error }}</span></label>
+  {% endfor %}
+</div>

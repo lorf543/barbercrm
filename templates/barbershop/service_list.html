@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block page_title %}Servicios{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <div class="flex justify-end"><a href="{% url 'service-create' %}" class="btn btn-primary btn-sm">+ Nuevo servicio</a></div>
+  <div class="card bg-base-100 shadow">
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead><tr><th>Servicio</th><th>Duración</th><th>Precio</th><th>Estado</th></tr></thead>
+        <tbody>
+          {% for svc in services %}
+          <tr>
+            <td><div class="font-semibold">{{ svc.name }}</div><div class="text-xs text-base-content/60">{{ svc.description|truncatechars:60 }}</div></td>
+            <td>{{ svc.duration_minutes }} min</td>
+            <td class="font-mono">RD${{ svc.price }}</td>
+            <td>{% if svc.is_active %}<span class="badge badge-success badge-sm">Activo</span>{% else %}<span class="badge badge-error badge-sm">Inactivo</span>{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center py-8 text-base-content/50">Sin servicios. <a href="{% url 'service-create' %}" class="link link-primary">Agrega uno</a></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base/base.html" %}
+{% block title %}Barberos{% endblock %}
+{% block page_title %}Barberos{% endblock %}
+{% block content %}
+{% if barbers %}
+<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+{% for barber in barbers %}
+<div class="card bg-base-100 border border-base-300">
+    <div class="card-body p-5">
+        <h3 class="font-display font-bold">{{ barber.full_name }}</h3>
+        <p class="text-sm opacity-60">{{ barber.branch.name }}</p>
+        <div class="flex gap-3 mt-2">
+            <div class="text-center"><p class="font-bold">{{ barber.appointment_count }}</p><p class="text-xs opacity-50">citas</p></div>
+            <div class="text-center"><p class="font-bold">{{ barber.client_count }}</p><p class="text-xs opacity-50">clientes</p></div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="text-center py-16 opacity-40"><div class="text-6xl mb-3">💈</div><p class="font-display font-semibold">No hay barberos aún</p></div>
+{% endif %}
+{% endblock %}

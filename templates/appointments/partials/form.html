@@ -1,0 +1,63 @@
+{% load i18n %}
+<div class="p-1">
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="font-display text-xl font-bold">{{ title }}</h3>
+        <form method="dialog"><button class="btn btn-ghost btn-sm btn-circle">✕</button></form>
+    </div>
+
+    <form method="post"
+          hx-post="{% if appointment %}{% url 'appointment_update' appointment.pk %}{% else %}{% url 'appointment_create' %}{% endif %}"
+          hx-target="#modal-content">
+        {% csrf_token %}
+        <div class="grid grid-cols-2 gap-4">
+            <div class="form-control col-span-2">
+                <label class="label"><span class="label-text font-medium">Cliente</span></label>
+                {{ form.client }}
+                {% if form.client.errors %}<span class="text-error text-xs">{{ form.client.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-control">
+                <label class="label"><span class="label-text font-medium">Barbero</span></label>
+                {{ form.barber }}
+            </div>
+
+            <div class="form-control">
+                <label class="label"><span class="label-text font-medium">Sucursal</span></label>
+                {{ form.branch }}
+            </div>
+
+            <div class="form-control">
+                <label class="label"><span class="label-text font-medium">Servicio</span></label>
+                {{ form.service }}
+            </div>
+
+            <div class="form-control">
+                <label class="label"><span class="label-text font-medium">Estado</span></label>
+                {{ form.status }}
+            </div>
+
+            <div class="form-control">
+                <label class="label"><span class="label-text font-medium">Fecha</span></label>
+                {{ form.date }}
+            </div>
+
+            <div class="form-control">
+                <label class="label"><span class="label-text font-medium">Hora</span></label>
+                {{ form.time }}
+            </div>
+
+            <div class="form-control col-span-2">
+                <label class="label"><span class="label-text font-medium">Notas</span></label>
+                {{ form.notes }}
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6">
+            <form method="dialog"><button class="btn btn-ghost">Cancelar</button></form>
+            <button type="submit" class="btn btn-primary">
+                <span class="htmx-indicator loading loading-spinner loading-xs"></span>
+                Guardar cita
+            </button>
+        </div>
+    </form>
+</div>

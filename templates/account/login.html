@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar sesión – BarberCRM{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center px-4">
+  <div class="card w-full max-w-md bg-base-100 shadow-xl">
+    <div class="card-body">
+      <div class="text-center mb-6">
+        <span class="text-5xl">✂️</span>
+        <h1 class="text-2xl font-bold mt-2">Bienvenido</h1>
+        <p class="text-base-content/60">Ingresa a tu panel de BarberCRM</p>
+      </div>
+      <form method="post" action="{% url 'account_login' %}">
+        {% csrf_token %}
+        <div class="space-y-4">
+          {% for field in form %}
+          <div class="form-control">
+            <label class="label"><span class="label-text">{{ field.label }}</span></label>
+            {{ field }}
+            {% for error in field.errors %}
+            <label class="label"><span class="label-text-alt text-error">{{ error }}</span></label>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        {% if form.non_field_errors %}
+        <div role="alert" class="alert alert-error mt-3">
+          {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary w-full mt-6">Entrar</button>
+      </form>
+      <div class="divider text-xs">¿No tienes cuenta?</div>
+      <a href="{% url 'account_signup' %}" class="btn btn-ghost w-full">Crear cuenta</a>
+    </div>
+  </div>
+</div>
+<style>
+  form input { @apply input input-bordered w-full; }
+  form input[type=checkbox] { @apply checkbox; }
+</style>
+{% endblock %}

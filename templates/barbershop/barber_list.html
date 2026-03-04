@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block page_title %}Barberos{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    {% for barber in barbers %}
+    <div class="card bg-base-100 shadow">
+      <div class="card-body items-center text-center">
+        <div class="avatar placeholder mb-2">
+          <div class="bg-neutral text-neutral-content rounded-full w-16">
+            {% if barber.user.avatar %}<img src="{{ barber.user.avatar.url }}">
+            {% else %}<span class="text-2xl">{{ barber.user.first_name|first|upper }}</span>{% endif %}
+          </div>
+        </div>
+        <h3 class="card-title text-base">{{ barber.full_name }}</h3>
+        <p class="text-sm text-base-content/60">{{ barber.branch.name|default:"Sin sucursal" }}</p>
+        {% if barber.specialty %}<p class="text-xs badge badge-ghost">{{ barber.specialty }}</p>{% endif %}
+        {% if barber.is_active %}<span class="badge badge-success badge-sm">Activo</span>
+        {% else %}<span class="badge badge-error badge-sm">Inactivo</span>{% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-span-4 text-center py-12 text-base-content/50">
+      <p class="text-4xl mb-2">✂️</p><p>No hay barberos registrados</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Dashboard | BarberCRM{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block header_actions %}
+<a href="{% url 'appointment_create' %}" class="btn btn-primary btn-sm gap-2">
+    <span>+</span> Nueva Cita
+</a>
+{% endblock %}
+
+{% block content %}
+{% if is_admin_view %}
+<!-- ADMIN DASHBOARD -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <!-- Stats cards -->
+    <div class="card bg-base-200 shadow-sm border border-base-300">
+        <div class="card-body p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-base-content/60 uppercase tracking-wider font-medium">Citas hoy</p>
+                    <p class="font-display text-3xl font-bold mt-1">{{ today_appointments|length }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-2xl">📅</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-base-200 shadow-sm border border-base-300">
+        <div class="card-body p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-base-content/60 uppercase tracking-wider font-medium">Pendientes</p>
+                    <p class="font-display text-3xl font-bold mt-1">{{ pending_appointments }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-warning/10 flex items-center justify-center text-2xl">⏳</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-base-200 shadow-sm border border-base-300">
+        <div class="card-body p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-base-content/60 uppercase tracking-wider font-medium">Clientes</p>
+                    <p class="font-display text-3xl font-bold mt-1">{{ total_clients }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-success/10 flex items-center justify-center text-2xl">👥</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-base-200 shadow-sm border border-base-300">
+        <div class="card-body p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-base-content/60 uppercase tracking-wider font-medium">Barberos</p>
+                    <p class="font-display text-3xl font-bold mt-1">{{ total_barbers }}</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-info/10 flex items-center justify-center text-2xl">💈</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- BARBER DASHBOARD -->
+<div class="grid grid-cols-3 gap-4 mb-8">
+    <div class="card bg-base-200 shadow-sm border border-base-300">
+        <div class="card-body p-5">
+            <p class="text-xs text-base-content/60 uppercase tracking-wider font-medium">Citas hoy</p>
+            <p class="font-display text-3xl font-bold mt-1">{{ today_appointments|length }}</p>
+        </div>
+    </div>
+    <div class="card bg-base-200 shadow-sm border border-base-300">
+        <div class="card-body p-5">
+            <p class="text-xs text-base-content/60 uppercase tracking-wider font-medium">Próximas</p>
+            <p class="font-display text-3xl font-bold mt-1">{{ upcoming_count }}</p>
+        </div>
+    </div>
+    <div class="card bg-base-200 shadow-sm border border-base-300">
+        <div class="card-body p-5">
+            <p class="text-xs text-base-content/60 uppercase tracking-wider font-medium">Mis clientes</p>
+            <p class="font-display text-3xl font-bold mt-1">{{ total_clients }}</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Today's Appointments -->
+<div class="card bg-base-100 shadow-sm border border-base-300">
+    <div class="card-body">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display text-lg font-bold">Citas de hoy</h2>
+            <a href="{% url 'appointment_list' %}" class="btn btn-ghost btn-xs">Ver todas →</a>
+        </div>
+
+        {% if today_appointments %}
+        <div class="overflow-x-auto">
+            <table class="table table-sm">
+                <thead>
+                    <tr class="text-base-content/60">
+                        <th>Hora</th>
+                        <th>Cliente</th>
+                        <th>Servicio</th>
+                        {% if is_admin_view %}<th>Barbero</th>{% endif %}
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in today_appointments %}
+                    <tr class="hover:bg-base-200/50 transition-colors">
+                        <td class="font-medium font-display">{{ appt.time|time:"H:i" }}</td>
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <div class="avatar placeholder">
+                                    <div class="w-7 h-7 rounded-full bg-primary/20 text-primary text-xs font-bold">
+                                        <span>{{ appt.client.name|first|upper }}</span>
+                                    </div>
+                                </div>
+                                {{ appt.client.name }}
+                            </div>
+                        </td>
+                        <td class="text-sm opacity-70">{{ appt.service|default:"-" }}</td>
+                        {% if is_admin_view %}<td class="text-sm">{{ appt.barber }}</td>{% endif %}
+                        <td>
+                            <div id="status-{{ appt.pk }}">
+                                {% include 'appointments/partials/status_badge.html' with appointment=appt %}
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn btn-ghost btn-xs"
+                                    hx-get="{% url 'appointment_detail' appt.pk %}"
+                                    hx-target="#modal-content"
+                                    hx-trigger="click"
+                                    onclick="document.getElementById('detail-modal').showModal()">
+                                Ver
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-12 text-base-content/40">
+            <div class="text-5xl mb-3">📅</div>
+            <p class="font-display font-medium">No hay citas para hoy</p>
+            <p class="text-sm mt-1">¡Buen descanso! o <a href="{% url 'appointment_create' %}" class="link link-primary">agrega una cita</a></p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<dialog id="detail-modal" class="modal">
+    <div class="modal-box max-w-lg" id="modal-content">
+        <div class="flex justify-center py-8">
+            <span class="loading loading-spinner loading-lg text-primary"></span>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+{% endblock %}

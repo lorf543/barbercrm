@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Crear cuenta – BarberCRM{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center px-4 py-8">
+  <div class="card w-full max-w-md bg-base-100 shadow-xl">
+    <div class="card-body">
+      <div class="text-center mb-6">
+        <span class="text-5xl">✂️</span>
+        <h1 class="text-2xl font-bold mt-2">Crear cuenta</h1>
+        <p class="text-base-content/60">Empieza a gestionar tu barbería</p>
+      </div>
+      <form method="post" action="{% url 'account_signup' %}">
+        {% csrf_token %}
+        <div class="space-y-4">
+          {% for field in form %}
+          <div class="form-control">
+            <label class="label"><span class="label-text">{{ field.label }}</span></label>
+            {{ field }}
+            {% for error in field.errors %}<label class="label"><span class="label-text-alt text-error">{{ error }}</span></label>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary w-full mt-6">Crear cuenta →</button>
+      </form>
+      <div class="divider text-xs">¿Ya tienes cuenta?</div>
+      <a href="{% url 'account_login' %}" class="btn btn-ghost w-full">Iniciar sesión</a>
+    </div>
+  </div>
+</div>
+<style>form input { @apply input input-bordered w-full; }</style>
+{% endblock %}

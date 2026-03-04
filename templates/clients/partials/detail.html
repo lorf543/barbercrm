@@ -1,0 +1,68 @@
+<div class="p-1">
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="font-display text-xl font-bold">{{ client.name }}</h3>
+        <div class="flex gap-2">
+            <button class="btn btn-ghost btn-sm"
+                    hx-get="{% url 'client_update' client.pk %}"
+                    hx-target="#modal-content">✏️ Editar</button>
+            <form method="dialog"><button class="btn btn-ghost btn-sm btn-circle">✕</button></form>
+        </div>
+    </div>
+
+    <!-- Info cards -->
+    <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="p-3 bg-base-200 rounded-xl text-center">
+            <p class="font-display text-2xl font-bold">{{ client.visit_count }}</p>
+            <p class="text-xs opacity-50 mt-1">Visitas</p>
+        </div>
+        <div class="p-3 bg-base-200 rounded-xl text-center">
+            <p class="font-display text-sm font-bold">{{ client.last_visit|date:"d/m/Y"|default:"—" }}</p>
+            <p class="text-xs opacity-50 mt-1">Última visita</p>
+        </div>
+        <div class="p-3 bg-base-200 rounded-xl text-center">
+            <p class="font-display text-sm font-bold truncate">{{ client.preferred_barber.full_name|default:"—" }}</p>
+            <p class="text-xs opacity-50 mt-1">Barbero fav.</p>
+        </div>
+    </div>
+
+    <!-- Contact -->
+    <div class="space-y-2 mb-6">
+        {% if client.phone %}
+        <div class="flex items-center gap-3 p-3 bg-base-200 rounded-xl">
+            <span>📱</span>
+            <span class="text-sm">{{ client.phone }}</span>
+        </div>
+        {% endif %}
+        {% if client.email %}
+        <div class="flex items-center gap-3 p-3 bg-base-200 rounded-xl">
+            <span>📧</span>
+            <span class="text-sm">{{ client.email }}</span>
+        </div>
+        {% endif %}
+        {% if client.whatsapp %}
+        <div class="flex items-center gap-3 p-3 bg-base-200 rounded-xl">
+            <span>💬</span>
+            <span class="text-sm">{{ client.whatsapp }}</span>
+            <a href="https://wa.me/{{ client.whatsapp }}" target="_blank" class="btn btn-xs btn-success ml-auto">Abrir WA</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent appointments -->
+    {% if appointments %}
+    <div>
+        <h4 class="font-display font-semibold mb-3 text-sm uppercase tracking-wider opacity-60">Historial de citas</h4>
+        <div class="space-y-2">
+            {% for appt in appointments %}
+            <div class="flex items-center justify-between p-3 bg-base-200 rounded-xl">
+                <div>
+                    <p class="text-sm font-medium">{{ appt.date|date:"d/m/Y" }} — {{ appt.time|time:"H:i" }}</p>
+                    <p class="text-xs opacity-50">{{ appt.service.name|default:"Servicio" }} · {{ appt.barber.full_name }}</p>
+                </div>
+                <span class="badge {{ appt.status_badge_class }} badge-sm">{{ appt.get_status_display }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>

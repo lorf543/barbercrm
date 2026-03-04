@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Editar cliente{% else %}Nuevo cliente{% endif %} – BarberCRM{% endblock %}
+{% block page_title %}{% if object %}Editar cliente{% else %}Nuevo cliente{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-xl">
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {% for field in form %}
+          <div class="form-control w-full {% if field.html_name == 'notes' %}col-span-2{% endif %}">
+            <label class="label"><span class="label-text">{{ field.label }}</span></label>
+            {{ field }}
+            {% for error in field.errors %}<label class="label"><span class="label-text-alt text-error">{{ error }}</span></label>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="card-actions justify-end mt-4">
+          <a href="{% url 'client-list' %}" class="btn btn-ghost">Cancelar</a>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<style>
+  form select { @apply select select-bordered w-full; }
+  form input[type=text], form input[type=email], form input[type=tel] { @apply input input-bordered w-full; }
+  form textarea { @apply textarea textarea-bordered w-full; }
+</style>
+{% endblock %}

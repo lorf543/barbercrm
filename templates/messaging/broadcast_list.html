@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Mensajes masivos – BarberCRM{% endblock %}
+{% block page_title %}Mensajes masivos{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex justify-between items-center">
+    <p class="text-base-content/60">Envía promociones y recordatorios a tus clientes</p>
+    <a href="{% url 'broadcast-create' %}" class="btn btn-primary btn-sm">+ Nuevo mensaje</a>
+  </div>
+
+  <div class="card bg-base-100 shadow">
+    <div class="overflow-x-auto">
+      <table class="table table-zebra">
+        <thead>
+          <tr><th>Asunto</th><th>Canal</th><th>Destinatarios</th><th>Estado</th><th>Fecha</th></tr>
+        </thead>
+        <tbody>
+          {% for b in broadcasts %}
+          <tr>
+            <td class="font-semibold">{{ b.subject }}</td>
+            <td><span class="badge badge-ghost">{{ b.get_channel_display }}</span></td>
+            <td>{{ b.recipients_count }}</td>
+            <td>
+              <span class="badge {% if b.status == 'sent' %}badge-success{% else %}badge-warning{% endif %}">
+                {{ b.get_status_display }}
+              </span>
+            </td>
+            <td class="text-sm text-base-content/60">{{ b.created_at|date:"d/m/Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center py-8 text-base-content/50">Sin mensajes aún</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

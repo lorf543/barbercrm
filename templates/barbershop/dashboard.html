@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – BarberCRM{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Stats row -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="stat bg-base-100 rounded-box shadow">
+      <div class="stat-figure text-primary text-3xl">📅</div>
+      <div class="stat-title">Citas hoy</div>
+      <div class="stat-value text-primary">{{ today_appointments|length }}</div>
+      <div class="stat-desc">{{ today|date:"d/m/Y" }}</div>
+    </div>
+    {% if pending_count is not None %}
+    <div class="stat bg-base-100 rounded-box shadow">
+      <div class="stat-figure text-warning text-3xl">⏳</div>
+      <div class="stat-title">Pendientes</div>
+      <div class="stat-value text-warning">{{ pending_count }}</div>
+      <div class="stat-desc">Por confirmar</div>
+    </div>
+    {% endif %}
+    <div class="stat bg-base-100 rounded-box shadow">
+      <div class="stat-figure text-secondary text-3xl">👥</div>
+      <div class="stat-title">Ir a clientes</div>
+      <div class="stat-value">
+        <a href="{% url 'client-list' %}" class="btn btn-sm btn-secondary">Ver</a>
+      </div>
+    </div>
+    <div class="stat bg-base-100 rounded-box shadow">
+      <div class="stat-figure text-accent text-3xl">➕</div>
+      <div class="stat-title">Nueva cita</div>
+      <div class="stat-value">
+        <a href="{% url 'appointment-create' %}" class="btn btn-sm btn-accent">Agendar</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's appointments -->
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="card-title">🗓️ Citas de hoy</h2>
+        <a href="{% url 'appointment-create' %}" class="btn btn-primary btn-sm">+ Nueva cita</a>
+      </div>
+
+      {% if today_appointments %}
+      <div class="overflow-x-auto">
+        <table class="table table-zebra">
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Cliente</th>
+              {% if user.is_owner %}<th>Barbero</th>{% endif %}
+              <th>Servicio</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appt in today_appointments %}
+            <tr>
+              <td class="font-mono">{{ appt.time|time:"H:i" }}</td>
+              <td>
+                <div class="font-semibold">{{ appt.client.full_name }}</div>
+                <div class="text-xs text-base-content/60">{{ appt.client.phone }}</div>
+              </td>
+              {% if user.is_owner %}
+              <td>{{ appt.barber.full_name }}</td>
+              {% endif %}
+              <td>{{ appt.service.name|default:"–" }}</td>
+              <td>
+                <div id="status-{{ appt.id }}">
+                  <span class="badge {{ appt.status_badge_class }}">{{ appt.get_status_display }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="dropdown dropdown-end">
+                  <button tabindex="0" class="btn btn-ghost btn-xs">▾</button>
+                  <ul tabindex="0" class="dropdown-content menu p-1 shadow bg-base-100 rounded-box w-40 border border-base-300 z-10">
+                    {% for val, label in appt.STATUSES %}
+                    <li>
+                      <button hx-post="{% url 'appointment-status' appt.id %}"
+                              hx-vals='{"status": "{{ val }}"}'
+                              hx-target="#status-{{ appt.id }}"
+                              hx-swap="innerHTML"
+                              class="text-sm">{{ label }}</button>
+                    </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-12 text-base-content/50">
+        <div class="text-5xl mb-3">📭</div>
+        <p>No hay citas para hoy</p>
+        <a href="{% url 'appointment-create' %}" class="btn btn-primary btn-sm mt-3">Agendar primera cita</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Quick actions -->
+  {% if user.is_owner %}
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    {% for bs in barbershops %}
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <h3 class="card-title text-base">🏪 {{ bs.name }}</h3>
+        <p class="text-sm text-base-content/60">{{ bs.branches.count }} sucursal{{ bs.branches.count|pluralize:"es" }}</p>
+        <div class="card-actions">
+          <a href="{% url 'barbershop-edit' bs.id %}" class="btn btn-ghost btn-xs">Editar</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="card bg-base-100 shadow border-2 border-dashed border-base-300">
+      <div class="card-body items-center text-center">
+        <a href="{% url 'barbershop-create' %}" class="btn btn-ghost">+ Nueva barbería</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% load i18n %}
+<a href="{% url url %}"
+   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150
+          {% if request.resolver_match.url_name == url %}
+          bg-primary text-primary-content shadow-sm
+          {% else %}
+          text-base-content hover:bg-base-300
+          {% endif %}">
+    <span class="text-base leading-none">{{ icon }}</span>
+    <span x-show="open" x-cloak>{{ label }}</span>
+</a>

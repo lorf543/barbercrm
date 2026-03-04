@@ -1,0 +1,43 @@
+<div class="p-1">
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="font-display text-xl font-bold">{{ title }}</h3>
+        <form method="dialog"><button class="btn btn-ghost btn-sm btn-circle">✕</button></form>
+    </div>
+    <form hx-post="{% if client %}{% url 'client_update' client.pk %}{% else %}{% url 'client_create' %}{% endif %}"
+          hx-target="#modal-content">
+        {% csrf_token %}
+        <div class="grid grid-cols-2 gap-4">
+            <div class="form-control col-span-2">
+                <label class="label"><span class="label-text font-medium">Nombre *</span></label>
+                {{ form.name }}
+            </div>
+            <div class="form-control">
+                <label class="label"><span class="label-text font-medium">Teléfono</span></label>
+                {{ form.phone }}
+            </div>
+            <div class="form-control">
+                <label class="label"><span class="label-text font-medium">WhatsApp</span></label>
+                {{ form.whatsapp }}
+            </div>
+            <div class="form-control col-span-2">
+                <label class="label"><span class="label-text font-medium">Email</span></label>
+                {{ form.email }}
+            </div>
+            <div class="form-control col-span-2">
+                <label class="label"><span class="label-text font-medium">Barbero preferido</span></label>
+                {{ form.preferred_barber }}
+            </div>
+            <div class="form-control col-span-2">
+                <label class="label"><span class="label-text font-medium">Notas</span></label>
+                {{ form.notes }}
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 mt-6">
+            <form method="dialog"><button class="btn btn-ghost">Cancelar</button></form>
+            <button type="submit" class="btn btn-primary">
+                <span class="htmx-indicator loading loading-spinner loading-xs"></span>
+                Guardar
+            </button>
+        </div>
+    </form>
+</div>

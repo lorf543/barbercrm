@@ -1,0 +1,66 @@
+{% for msg in messages %}
+<div class="flex {% if msg.sender == 'bot' %}justify-start{% else %}justify-end{% endif %} mb-2">
+  <div class="max-w-[80%]">
+    {% if msg.sender == 'bot' %}
+    <div class="chat chat-start">
+      <div class="chat-bubble chat-bubble-primary text-sm whitespace-pre-line">{{ msg.text }}</div>
+    </div>
+    {% else %}
+    <div class="chat chat-end">
+      <div class="chat-bubble text-sm">{{ msg.text }}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+<!-- Options / Buttons -->
+{% if session.state != 'done' %}
+<div class="mt-3 space-y-2" id="chat-options">
+  {% if show_input %}
+  <!-- Text input for entering personal info -->
+  <form hx-post="{% url 'chat-action' session.barbershop_id %}"
+        hx-target="#chat-messages-{{ session.id }}"
+        hx-swap="innerHTML"
+        hx-on::after-request="this.reset()"
+        class="flex gap-2">
+    {% csrf_token %}
+    <input type="text" name="value"
+           placeholder="Tu nombre, teléfono"
+           class="input input-bordered input-sm flex-1"
+           required>
+    <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+  </form>
+  {% else %}
+  <!-- Button options -->
+  {% for opt in options %}
+  <form hx-post="{% url 'chat-action' session.barbershop_id %}"
+        hx-target="#chat-messages-{{ session.id }}"
+        hx-swap="innerHTML">
+    {% csrf_token %}
+    <input type="hidden" name="value" value="{{ opt.value }}">
+    <button type="submit" class="btn btn-outline btn-sm w-full text-left justify-start">
+      {{ opt.label }}
+    </button>
+  </form>
+  {% endfor %}
+  {% endif %}
+</div>
+{% else %}
+<div class="text-center mt-3">
+  <span class="badge badge-success badge-lg">🎉 ¡Cita reservada!</span>
+</div>
+{% endif %}
+
+<script>
+  // Scroll to bottom after HTMX swap
+  document.addEventListener('htmx:afterSwap', function(e) {
+    const el = e.target;
+    el.scrollTop = el.scrollHeight;
+  });
+  // Initial scroll
+  (function(){
+    const msgs = document.querySelectorAll('[id^="chat-messages-"]');
+    msgs.forEach(m => m.scrollTop = m.scrollHeight);
+  })();
+</script>

@@ -1,0 +1,48 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Clientes | BarberCRM{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+
+{% block header_actions %}
+<button class="btn btn-primary btn-sm"
+        hx-get="{% url 'client_create' %}"
+        hx-target="#modal-content"
+        onclick="document.getElementById('client-modal').showModal()">
+    + Nuevo Cliente
+</button>
+{% endblock %}
+
+{% block content %}
+<!-- Search -->
+<div class="mb-4">
+    <input type="text" name="search" value="{{ search }}"
+           class="input input-bordered w-full max-w-sm"
+           placeholder="🔍 Buscar cliente por nombre o teléfono..."
+           hx-get="{% url 'client_list' %}"
+           hx-trigger="keyup delay:400ms"
+           hx-target="#clients-grid"
+           hx-include="this">
+</div>
+
+<!-- Grid -->
+<div id="clients-grid">
+    {% include 'clients/partials/list.html' %}
+</div>
+
+<!-- Modal -->
+<dialog id="client-modal" class="modal">
+    <div class="modal-box max-w-lg" id="modal-content">
+        <div class="flex justify-center py-8">
+            <span class="loading loading-spinner loading-lg text-primary"></span>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<script>
+document.addEventListener('clientSaved', function() {
+    document.getElementById('client-modal').close();
+    htmx.ajax('GET', '{% url "client_list" %}', {target: '#clients-grid'});
+});
+</script>
+{% endblock %}

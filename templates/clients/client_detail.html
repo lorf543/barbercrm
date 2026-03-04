@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{{ client.full_name }} – BarberCRM{% endblock %}
+{% block page_title %}{{ client.full_name }}{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Client info -->
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <div class="flex items-center gap-4 mb-4">
+        <div class="avatar placeholder">
+          <div class="bg-neutral text-neutral-content rounded-full w-16">
+            <span class="text-2xl">{{ client.first_name|first|upper }}</span>
+          </div>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold">{{ client.full_name }}</h2>
+          <p class="text-base-content/60 text-sm">{{ client.branch.name|default:"Sin sucursal" }}</p>
+        </div>
+      </div>
+      <div class="space-y-2 text-sm">
+        <div class="flex gap-2"><span class="text-base-content/60">📱</span> <span>{{ client.phone }}</span></div>
+        {% if client.email %}<div class="flex gap-2"><span class="text-base-content/60">✉️</span> <span>{{ client.email }}</span></div>{% endif %}
+        {% if client.notes %}<div class="divider my-2"></div><p class="text-base-content/80">{{ client.notes }}</p>{% endif %}
+      </div>
+      <div class="card-actions mt-4">
+        <a href="{% url 'client-edit' client.id %}" class="btn btn-ghost btn-sm">Editar</a>
+        <a href="{% url 'appointment-create' %}?client={{ client.id }}" class="btn btn-primary btn-sm">+ Cita</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="lg:col-span-2 space-y-4">
+    <div class="stats shadow w-full">
+      <div class="stat">
+        <div class="stat-title">Total visitas</div>
+        <div class="stat-value text-primary">{{ client.total_visits }}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Última visita</div>
+        <div class="stat-value text-sm">{{ client.last_visit|date:"d/m/Y"|default:"–" }}</div>
+      </div>
+    </div>
+
+    <!-- Appointment history -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <h3 class="card-title text-base">Historial de citas</h3>
+        <div class="overflow-x-auto">
+          <table class="table table-sm">
+            <thead>
+              <tr><th>Fecha</th><th>Barbero</th><th>Servicio</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              {% for appt in appointments %}
+              <tr>
+                <td class="font-mono text-xs">{{ appt.date|date:"d/m/Y" }} {{ appt.time|time:"H:i" }}</td>
+                <td class="text-sm">{{ appt.barber.full_name }}</td>
+                <td class="text-sm">{{ appt.service.name|default:"–" }}</td>
+                <td><span class="badge badge-sm {{ appt.status_badge_class }}">{{ appt.get_status_display }}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-center text-base-content/50 py-4">Sin citas registradas</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

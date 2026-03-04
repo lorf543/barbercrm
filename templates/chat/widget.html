@@ -1,0 +1,80 @@
+{% load static %}
+<!-- Chat Widget - can be embedded on any page -->
+<div x-data="{ open: false }" class="fixed bottom-6 right-6 z-50">
+
+    <!-- Chat bubble button -->
+    <button @click="open = !open"
+            class="w-14 h-14 rounded-full bg-primary text-primary-content shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 flex items-center justify-center text-2xl"
+            :class="open ? 'rotate-0' : ''"
+            x-text="open ? '✕' : '💈'">
+    </button>
+
+    <!-- Chat window -->
+    <div x-show="open"
+         x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95 translate-y-4"
+         class="absolute bottom-16 right-0 w-80 sm:w-96 bg-base-100 rounded-3xl shadow-2xl border border-base-300 flex flex-col overflow-hidden"
+         style="height: 520px;">
+
+        <!-- Header -->
+        <div class="bg-primary text-primary-content p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-primary-content/20 flex items-center justify-center text-xl">💈</div>
+            <div>
+                <p class="font-display font-bold">{{ branch.barbershop.name|default:"Nuestra Barbería" }}</p>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+                    <span class="text-xs opacity-80">En línea</span>
+                </div>
+            </div>
+            <button @click="open = false" class="ml-auto btn btn-ghost btn-circle btn-sm text-primary-content">✕</button>
+        </div>
+
+        <!-- Messages area -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-3" id="chat-messages"
+             hx-get="{% url 'chat_start' %}"
+             hx-trigger="load"
+             hx-swap="innerHTML"
+             x-init="$el.scrollTop = $el.scrollHeight">
+            <div class="flex justify-center py-4">
+                <span class="loading loading-dots loading-md text-primary"></span>
+            </div>
+        </div>
+
+        <!-- Input area (for text collection) -->
+        <div class="p-3 border-t border-base-200" id="chat-input-area"
+             x-data="{ inputMode: false, value: '' }">
+            <div x-show="inputMode" x-cloak>
+                <form hx-post="{% url 'chat_action' %}"
+                      hx-target="#chat-messages"
+                      hx-swap="beforeend"
+                      @htmx:after-request="value = ''; $refs.chatMessages.scrollTop = $refs.chatMessages.scrollHeight"
+                      class="flex gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="collect_name">
+                    <input type="text" name="text" x-model="value" required
+                           class="input input-bordered input-sm flex-1"
+                           placeholder="Escribe aquí...">
+                    <button type="submit" class="btn btn-primary btn-sm">→</button>
+                </form>
+            </div>
+            <div x-show="!inputMode" class="text-center">
+                <p class="text-xs opacity-40">Selecciona una opción arriba</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-scroll chat on new messages
+document.body.addEventListener('htmx:afterSwap', function(evt) {
+    const messages = document.getElementById('chat-messages');
+    if (messages) {
+        setTimeout(() => messages.scrollTop = messages.scrollHeight, 50);
+    }
+});
+</script>

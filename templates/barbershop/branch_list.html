@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block page_title %}Sucursales{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <div class="flex justify-between"><span></span><a href="{% url 'branch-create' %}" class="btn btn-primary btn-sm">+ Nueva sucursal</a></div>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for branch in branches %}
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <h3 class="card-title">{{ branch.name }}</h3>
+        <p class="text-sm text-base-content/60">📍 {{ branch.address }}, {{ branch.city }}</p>
+        <p class="text-sm">🕐 {{ branch.opens_at|time:"H:i" }} – {{ branch.closes_at|time:"H:i" }}</p>
+        <p class="text-sm">✂️ {{ branch.barbers.count }} barbero{{ branch.barbers.count|pluralize:"s" }}</p>
+        <div class="mt-2">
+          {% if branch.is_active %}<span class="badge badge-success badge-sm">Activa</span>
+          {% else %}<span class="badge badge-error badge-sm">Inactiva</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-span-3 text-center py-12 text-base-content/50">
+      <p class="text-4xl mb-2">🏪</p>
+      <p>No hay sucursales</p>
+      <a href="{% url 'branch-create' %}" class="btn btn-primary btn-sm mt-3">+ Crear primera sucursal</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

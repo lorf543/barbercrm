@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}BarberCRM – Software para barberías profesionales{% endblock %}
+{% block meta_description %}Gestiona tu barbería de forma profesional. Citas, clientes, barberos y sucursales en un solo lugar.{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero min-h-[90vh] bg-base-100">
+  <div class="hero-content text-center flex-col max-w-4xl px-6">
+    <div class="badge badge-primary badge-lg mb-4">✂️ Software para barberías</div>
+    <h1 class="text-5xl md:text-6xl font-black leading-tight">
+      Gestiona tu barbería<br>
+      <span class="text-primary">como un profesional</span>
+    </h1>
+    <p class="py-6 text-xl text-base-content/70 max-w-2xl">
+      Control total de citas, clientes y barberos. Integra un chat de reservas en tu página web. 
+      Luego conecta con WhatsApp sin cambiar nada.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4">
+      <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg">
+        Empezar gratis →
+      </a>
+      <a href="#features" class="btn btn-ghost btn-lg">Ver características</a>
+    </div>
+    <!-- Stats -->
+    <div class="stats shadow mt-12 stats-vertical sm:stats-horizontal">
+      <div class="stat">
+        <div class="stat-figure text-primary text-3xl">📅</div>
+        <div class="stat-title">Gestión de citas</div>
+        <div class="stat-value text-primary">100%</div>
+        <div class="stat-desc">Sin papel</div>
+      </div>
+      <div class="stat">
+        <div class="stat-figure text-secondary text-3xl">💈</div>
+        <div class="stat-title">Multi-sucursal</div>
+        <div class="stat-value text-secondary">∞</div>
+        <div class="stat-desc">Sucursales y barberos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-figure text-accent text-3xl">📱</div>
+        <div class="stat-title">WhatsApp ready</div>
+        <div class="stat-value text-accent">Soon</div>
+        <div class="stat-desc">Migra cuando quieras</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features" class="py-20 bg-base-200">
+  <div class="container mx-auto px-6 max-w-6xl">
+    <div class="text-center mb-16">
+      <h2 class="text-4xl font-bold">Todo lo que necesitas</h2>
+      <p class="text-base-content/60 mt-3 text-lg">Diseñado para el flujo real de una barbería</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for feature in features %}
+      <div class="card bg-base-100 shadow-md hover:shadow-lg transition-shadow">
+        <div class="card-body">
+          <div class="text-4xl mb-2">{{ feature.icon }}</div>
+          <h3 class="card-title">{{ feature.title }}</h3>
+          <p class="text-base-content/70">{{ feature.desc }}</p>
+        </div>
+      </div>
+      {% empty %}
+      {% for f in "123456" %}
+      {% with icons="📅👥✂️🏪📢💬" titles="Gestión de citas,Base de clientes,Perfiles de barberos,Multi-sucursal,Mensajes masivos,Chat integrado" descs="Agenda citas, cambia estados y lleva el control del día a día.,Historial completo de cada cliente: visitas, servicios y notas.,Cada barbero tiene su propio acceso y agenda personalizada.,Gestiona múltiples locales desde un solo panel.,Envía promociones a todos tus clientes con un clic.,Widget de reservas para tu página web. Luego migra a WhatsApp." %}
+      <div class="card bg-base-100 shadow-md hover:shadow-lg transition-shadow">
+        <div class="card-body">
+          <div class="text-4xl mb-2">{{ icons|slice:forloop.counter0|slice:":1" }}</div>
+          <h3 class="card-title">{{ titles|slice:forloop.counter0 }}</h3>
+          <p class="text-base-content/70">Herramienta diseñada para el día a día de tu barbería.</p>
+        </div>
+      </div>
+      {% endwith %}
+      {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="py-20 bg-base-100">
+  <div class="container mx-auto px-6 max-w-5xl">
+    <div class="text-center mb-16">
+      <h2 class="text-4xl font-bold">Cómo funciona</h2>
+    </div>
+    <ul class="timeline timeline-vertical md:timeline-horizontal">
+      <li>
+        <div class="timeline-start timeline-box">Crea tu barbería y sucursales</div>
+        <div class="timeline-middle"><div class="badge badge-primary">1</div></div>
+        <hr class="bg-primary"/>
+      </li>
+      <li>
+        <hr class="bg-primary"/>
+        <div class="timeline-middle"><div class="badge badge-primary">2</div></div>
+        <div class="timeline-end timeline-box">Agrega tus barberos</div>
+        <hr/>
+      </li>
+      <li>
+        <hr/>
+        <div class="timeline-middle"><div class="badge badge-secondary">3</div></div>
+        <div class="timeline-start timeline-box">Integra el chat en tu web</div>
+        <hr/>
+      </li>
+      <li>
+        <hr/>
+        <div class="timeline-middle"><div class="badge badge-accent">4</div></div>
+        <div class="timeline-end timeline-box">¡Los clientes reservan solos!</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-20 bg-primary text-primary-content">
+  <div class="container mx-auto px-6 text-center max-w-2xl">
+    <h2 class="text-4xl font-bold mb-4">¿Listo para profesionalizar tu barbería?</h2>
+    <p class="text-primary-content/80 mb-8 text-lg">Empieza gratis hoy. Sin tarjeta de crédito.</p>
+    <a href="{% url 'account_signup' %}" class="btn btn-lg bg-base-100 text-primary hover:bg-base-200">
+      Crear cuenta gratis →
+    </a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer footer-center p-10 bg-base-200 text-base-content border-t border-base-300">
+  <aside>
+    <span class="text-3xl">✂️</span>
+    <p class="font-bold text-lg">BarberCRM</p>
+    <p class="text-base-content/60">Software de gestión para barberías profesionales</p>
+  </aside>
+</footer>
+
+<!-- Floating chat demo (attach to real barbershop in production) -->
+{% if barbershops %}
+<div class="fixed bottom-6 right-6 z-50" x-data="{ open: false }">
+  <button @click="open = !open" class="btn btn-primary btn-circle btn-lg shadow-2xl">
+    <span x-show="!open" class="text-2xl">💬</span>
+    <span x-show="open" class="text-xl">✕</span>
+  </button>
+  <div x-show="open" x-transition class="absolute bottom-16 right-0 w-80 shadow-2xl">
+    <div hx-get="{% url 'chat-widget' barbershops.0.id %}"
+         hx-trigger="revealed"
+         hx-swap="innerHTML"
+         class="card bg-base-100 border border-base-300">
+      <div class="card-body p-0">
+        <div class="p-3 text-center text-sm text-base-content/50">Cargando chat...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

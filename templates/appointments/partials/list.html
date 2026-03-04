@@ -1,0 +1,76 @@
+{% if appointments %}
+<div class="card bg-base-100 border border-base-300 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="table table-sm">
+            <thead class="bg-base-200">
+                <tr class="text-base-content/60 text-xs uppercase tracking-wider">
+                    <th>Fecha & Hora</th>
+                    <th>Cliente</th>
+                    <th>Servicio</th>
+                    <th>Barbero</th>
+                    <th>Sucursal</th>
+                    <th>Estado</th>
+                    <th>Origen</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr class="hover:bg-base-200/40 transition-colors border-b border-base-200">
+                    <td>
+                        <div class="font-display font-semibold">{{ appt.date|date:"d/m/Y" }}</div>
+                        <div class="text-xs opacity-60">{{ appt.time|time:"H:i" }}</div>
+                    </td>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <div class="avatar placeholder">
+                                <div class="w-8 h-8 rounded-full bg-primary/10 text-primary text-xs font-bold">
+                                    <span>{{ appt.client.name|first|upper }}</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="font-medium text-sm">{{ appt.client.name }}</div>
+                                <div class="text-xs opacity-50">{{ appt.client.phone }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-sm">{{ appt.service.name|default:"—" }}</td>
+                    <td class="text-sm">{{ appt.barber.full_name }}</td>
+                    <td class="text-sm opacity-70">{{ appt.branch.name }}</td>
+                    <td>
+                        <div id="status-{{ appt.pk }}">
+                            {% include 'appointments/partials/status_badge.html' with appointment=appt %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if appt.source == 'chat' %}
+                        <span class="badge badge-ghost badge-sm">💬 Chat</span>
+                        {% elif appt.source == 'whatsapp' %}
+                        <span class="badge badge-success badge-sm">📱 WA</span>
+                        {% else %}
+                        <span class="badge badge-ghost badge-sm">✏️ Manual</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="flex gap-1">
+                            <button class="btn btn-ghost btn-xs"
+                                    hx-get="{% url 'appointment_update' appt.pk %}"
+                                    hx-target="#modal-content"
+                                    onclick="document.getElementById('form-modal').showModal()">
+                                ✏️
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-16 text-base-content/40">
+    <div class="text-6xl mb-4">📅</div>
+    <p class="font-display font-semibold text-lg">No hay citas</p>
+    <p class="text-sm mt-1">Ajusta los filtros o crea una nueva cita</p>
+</div>
+{% endif %}

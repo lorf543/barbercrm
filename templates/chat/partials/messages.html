@@ -1,0 +1,38 @@
+{% for msg in messages %}
+{% if msg.message_type == 'bot' %}
+<!-- Bot message -->
+<div class="flex gap-2 items-end">
+    <div class="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm flex-shrink-0">💈</div>
+    <div class="max-w-[85%]">
+        <div class="bg-base-200 rounded-2xl rounded-bl-sm px-4 py-3">
+            <p class="text-sm leading-relaxed whitespace-pre-line">{{ msg.text }}</p>
+        </div>
+        {% if msg.buttons %}
+        <div class="flex flex-wrap gap-1.5 mt-2">
+            {% for btn in msg.buttons %}
+            <button class="btn btn-outline btn-xs rounded-full hover:btn-primary transition-all"
+                    hx-post="{% url 'chat_action' %}"
+                    hx-target="#chat-messages"
+                    hx-swap="beforeend"
+                    hx-vals='{"action": "{{ btn.action }}", "text": "{{ btn.text }}"{% if btn.barber_id is not None %}, "barber_id": "{{ btn.barber_id }}"{% endif %}{% if btn.service_id %}, "service_id": "{{ btn.service_id }}"{% endif %}'>
+                {{ btn.text }}
+            </button>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <p class="text-[10px] opacity-30 mt-1 ml-1">{{ msg.created_at|time:"H:i" }}</p>
+    </div>
+</div>
+
+{% else %}
+<!-- User message -->
+<div class="flex justify-end">
+    <div class="max-w-[80%]">
+        <div class="bg-primary text-primary-content rounded-2xl rounded-br-sm px-4 py-3">
+            <p class="text-sm">{{ msg.text }}</p>
+        </div>
+        <p class="text-[10px] opacity-30 mt-1 text-right mr-1">{{ msg.created_at|time:"H:i" }}</p>
+    </div>
+</div>
+{% endif %}
+{% endfor %}

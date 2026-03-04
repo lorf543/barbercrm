@@ -1,0 +1,44 @@
+{% with status=appointment.status %}
+<div class="dropdown dropdown-end"
+     hx-post="{% url 'appointment_status_update' appointment.pk %}"
+     hx-target="#status-{{ appointment.pk }}"
+     hx-swap="innerHTML"
+     hx-include="[name='status']">
+    <div tabindex="0" role="button" class="badge {{ appointment.status_badge_class }} cursor-pointer gap-1 font-medium">
+        {{ appointment.get_status_display }}
+        <span class="text-[10px]">▾</span>
+    </div>
+    <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[10] w-40 p-1 shadow-lg border border-base-300 text-sm">
+        <li>
+            <button hx-post="{% url 'appointment_status_update' appointment.pk %}"
+                    hx-vals='{"status": "confirmed"}'
+                    hx-target="#status-{{ appointment.pk }}"
+                    class="text-info">✓ Confirmar</button>
+        </li>
+        <li>
+            <button hx-post="{% url 'appointment_status_update' appointment.pk %}"
+                    hx-vals='{"status": "in_progress"}'
+                    hx-target="#status-{{ appointment.pk }}"
+                    class="text-primary">▶ En progreso</button>
+        </li>
+        <li>
+            <button hx-post="{% url 'appointment_status_update' appointment.pk %}"
+                    hx-vals='{"status": "completed"}'
+                    hx-target="#status-{{ appointment.pk }}"
+                    class="text-success">✔ Completar</button>
+        </li>
+        <li>
+            <button hx-post="{% url 'appointment_status_update' appointment.pk %}"
+                    hx-vals='{"status": "cancelled"}'
+                    hx-target="#status-{{ appointment.pk }}"
+                    class="text-error">✗ Cancelar</button>
+        </li>
+        <li>
+            <button hx-post="{% url 'appointment_status_update' appointment.pk %}"
+                    hx-vals='{"status": "no_show"}'
+                    hx-target="#status-{{ appointment.pk }}"
+                    class="opacity-60">👻 No asistió</button>
+        </li>
+    </ul>
+</div>
+{% endwith %}

@@ -1,0 +1,51 @@
+{% if clients %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    {% for client in clients %}
+    <div class="card bg-base-100 border border-base-300 hover:shadow-md hover:border-primary/30 transition-all duration-200 cursor-pointer"
+         hx-get="{% url 'client_detail' client.pk %}"
+         hx-target="#modal-content"
+         onclick="document.getElementById('client-modal').showModal()">
+        <div class="card-body p-5">
+            <div class="flex items-start gap-3">
+                <div class="avatar placeholder flex-shrink-0">
+                    <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary font-display font-bold">
+                        <span>{{ client.name|first|upper }}</span>
+                    </div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h3 class="font-display font-semibold truncate">{{ client.name }}</h3>
+                    {% if client.phone %}
+                    <p class="text-sm opacity-60 mt-0.5">{{ client.phone }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between mt-3 pt-3 border-t border-base-200">
+                <div class="text-center">
+                    <p class="font-display font-bold text-lg">{{ client.visit_count }}</p>
+                    <p class="text-xs opacity-50">visitas</p>
+                </div>
+                {% if client.preferred_barber %}
+                <div class="text-right">
+                    <p class="text-xs opacity-50">Barbero fav.</p>
+                    <p class="text-sm font-medium">{{ client.preferred_barber.full_name }}</p>
+                </div>
+                {% endif %}
+                {% if client.last_visit %}
+                <div class="text-right">
+                    <p class="text-xs opacity-50">Última visita</p>
+                    <p class="text-sm">{{ client.last_visit|date:"d/m" }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-16 text-base-content/40">
+    <div class="text-6xl mb-4">👥</div>
+    <p class="font-display font-semibold text-lg">No hay clientes</p>
+    <p class="text-sm mt-1">{% if search %}Intenta con otra búsqueda{% else %}Agrega tu primer cliente{% endif %}</p>
+</div>
+{% endif %}

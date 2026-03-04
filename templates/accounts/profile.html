@@ -1,0 +1,18 @@
+{% extends "base/base.html" %}
+{% block title %}Perfil{% endblock %}
+{% block page_title %}Mi Perfil{% endblock %}
+{% block content %}
+<div class="card bg-base-100 border border-base-300 max-w-lg">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        {% for field in form %}
+        <div class="form-control mb-3">
+            <label class="label"><span class="label-text font-medium">{{ field.label }}</span></label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

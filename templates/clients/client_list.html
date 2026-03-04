@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Clientes – BarberCRM{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+    <!-- Live search -->
+    <div class="form-control w-full max-w-sm">
+      <input type="text"
+             placeholder="Buscar por nombre o teléfono..."
+             class="input input-bordered w-full"
+             hx-get="{% url 'client-search' %}"
+             hx-trigger="keyup changed delay:300ms"
+             hx-target="#client-results"
+             hx-swap="innerHTML"
+             name="q">
+    </div>
+    <div class="flex gap-2">
+      <span class="badge badge-ghost badge-lg">{{ total }} clientes</span>
+      <a href="{% url 'client-create' %}" class="btn btn-primary btn-sm">+ Nuevo cliente</a>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card bg-base-100 shadow">
+    <div class="overflow-x-auto" id="client-results">
+      <table class="table table-zebra">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Teléfono</th>
+            <th>Email</th>
+            <th>Sucursal</th>
+            <th>Visitas</th>
+            <th>Última visita</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for client in clients %}
+          <tr class="hover">
+            <td>
+              <div class="font-semibold">{{ client.full_name }}</div>
+            </td>
+            <td class="font-mono text-sm">{{ client.phone }}</td>
+            <td class="text-sm text-base-content/70">{{ client.email|default:"–" }}</td>
+            <td class="text-sm">{{ client.branch.name|default:"–" }}</td>
+            <td><span class="badge badge-ghost">{{ client.total_visits }}</span></td>
+            <td class="text-sm">{{ client.last_visit|date:"d/m/Y"|default:"–" }}</td>
+            <td>
+              <div class="flex gap-1">
+                <a href="{% url 'client-detail' client.id %}" class="btn btn-ghost btn-xs">👁️</a>
+                <a href="{% url 'client-edit' client.id %}" class="btn btn-ghost btn-xs">✏️</a>
+                <a href="{% url 'appointment-create' %}?client={{ client.id }}" class="btn btn-ghost btn-xs">📅</a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-12 text-base-content/50">
+              <div class="text-4xl mb-2">👥</div>
+              <p>No hay clientes aún</p>
+              <a href="{% url 'client-create' %}" class="btn btn-primary btn-sm mt-3">Agregar cliente</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if is_paginated %}
+  <div class="flex justify-center">
+    <div class="join">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="join-item btn btn-sm">«</a>{% endif %}
+      <button class="join-item btn btn-sm btn-active">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</button>
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="join-item btn btn-sm">»</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Citas | BarberCRM{% endblock %}
+{% block page_title %}Citas{% endblock %}
+
+{% block header_actions %}
+<button class="btn btn-primary btn-sm gap-1"
+        hx-get="{% url 'appointment_create' %}"
+        hx-target="#modal-content"
+        onclick="document.getElementById('form-modal').showModal()">
+    + Nueva Cita
+</button>
+{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="card bg-base-200 border border-base-300 mb-4">
+    <div class="card-body p-4">
+        <form hx-get="{% url 'appointment_list' %}"
+              hx-target="#appointments-table"
+              hx-trigger="change, keyup delay:400ms"
+              class="flex flex-wrap gap-3 items-end">
+            <div class="flex flex-col gap-1">
+                <label class="text-xs font-medium opacity-60">Desde</label>
+                {{ filter.form.date_from }}
+            </div>
+            <div class="flex flex-col gap-1">
+                <label class="text-xs font-medium opacity-60">Hasta</label>
+                {{ filter.form.date_to }}
+            </div>
+            <div class="flex flex-col gap-1">
+                <label class="text-xs font-medium opacity-60">Estado</label>
+                {{ filter.form.status }}
+            </div>
+            <div class="flex flex-col gap-1">
+                <label class="text-xs font-medium opacity-60">Barbero</label>
+                {{ filter.form.barber }}
+            </div>
+            <button type="submit" class="btn btn-sm btn-outline">Filtrar</button>
+        </form>
+    </div>
+</div>
+
+<!-- Table -->
+<div id="appointments-table">
+    {% include 'appointments/partials/list.html' %}
+</div>
+
+<!-- Form Modal -->
+<dialog id="form-modal" class="modal">
+    <div class="modal-box max-w-2xl" id="modal-content">
+        <div class="flex justify-center py-8">
+            <span class="loading loading-spinner loading-lg text-primary"></span>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<script>
+// Close modal on appointmentSaved event
+document.addEventListener('appointmentSaved', function() {
+    document.getElementById('form-modal').close();
+    htmx.trigger('#appointments-table', 'refresh');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+<div class="p-1">
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="font-display text-xl font-bold">Detalle de cita</h3>
+        <form method="dialog"><button class="btn btn-ghost btn-sm btn-circle">✕</button></form>
+    </div>
+
+    <div class="space-y-4">
+        <div class="flex items-center gap-4 p-4 bg-base-200 rounded-2xl">
+            <div class="avatar placeholder">
+                <div class="w-14 h-14 rounded-2xl bg-primary text-primary-content text-2xl font-bold">
+                    <span>{{ appointment.client.name|first|upper }}</span>
+                </div>
+            </div>
+            <div>
+                <p class="font-display font-bold text-lg">{{ appointment.client.name }}</p>
+                <p class="text-sm opacity-60">{{ appointment.client.phone }}</p>
+                <p class="text-sm opacity-60">{{ appointment.client.email }}</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 bg-base-200 rounded-xl">
+                <p class="text-xs opacity-50 uppercase tracking-wider">Fecha & Hora</p>
+                <p class="font-display font-semibold mt-1">{{ appointment.date|date:"d/m/Y" }} — {{ appointment.time|time:"H:i" }}</p>
+            </div>
+            <div class="p-3 bg-base-200 rounded-xl">
+                <p class="text-xs opacity-50 uppercase tracking-wider">Estado</p>
+                <div class="mt-1">{% include 'appointments/partials/status_badge.html' %}</div>
+            </div>
+            <div class="p-3 bg-base-200 rounded-xl">
+                <p class="text-xs opacity-50 uppercase tracking-wider">Barbero</p>
+                <p class="font-medium mt-1">{{ appointment.barber.full_name }}</p>
+            </div>
+            <div class="p-3 bg-base-200 rounded-xl">
+                <p class="text-xs opacity-50 uppercase tracking-wider">Servicio</p>
+                <p class="font-medium mt-1">{{ appointment.service.name|default:"—" }}</p>
+                {% if appointment.service %}<p class="text-sm opacity-60">${{ appointment.service.price }}</p>{% endif %}
+            </div>
+        </div>
+
+        {% if appointment.notes %}
+        <div class="p-3 bg-base-200 rounded-xl">
+            <p class="text-xs opacity-50 uppercase tracking-wider mb-1">Notas</p>
+            <p class="text-sm">{{ appointment.notes }}</p>
+        </div>
+        {% endif %}
+
+        <div class="flex justify-end gap-2 pt-2">
+            <button class="btn btn-ghost btn-sm"
+                    hx-get="{% url 'appointment_update' appointment.pk %}"
+                    hx-target="#modal-content">
+                ✏️ Editar
+            </button>
+        </div>
+    </div>
+</div>

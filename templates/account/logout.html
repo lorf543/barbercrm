@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Cerrar sesión{% endblock %}
+{% block content %}
+<div class="flex items-center justify-center min-h-[60vh]">
+  <div class="card bg-base-100 shadow w-96">
+    <div class="card-body text-center">
+      <p class="text-lg">¿Deseas cerrar sesión?</p>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary w-full mt-4">Cerrar sesión</button>
+      </form>
+      <a href="{% url 'dashboard' %}" class="btn btn-ghost w-full mt-2">Cancelar</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Citas – BarberCRM{% endblock %}
+{% block page_title %}Citas{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <!-- Filters -->
+  <div class="card bg-base-100 shadow">
+    <div class="card-body py-3">
+      <form method="get" class="flex flex-wrap gap-3 items-end">
+        {% for field in filter.form %}
+        <div class="form-control">
+          <label class="label py-0"><span class="label-text text-xs">{{ field.label }}</span></label>
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+        <a href="{% url 'appointment-list' %}" class="btn btn-ghost btn-sm">Limpiar</a>
+        <a href="{% url 'appointment-create' %}" class="btn btn-accent btn-sm ml-auto">+ Nueva cita</a>
+      </form>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card bg-base-100 shadow">
+    <div class="card-body p-0">
+      <div class="overflow-x-auto">
+        <table class="table table-zebra">
+          <thead>
+            <tr>
+              <th>Fecha / Hora</th>
+              <th>Cliente</th>
+              {% if user.is_owner %}<th>Barbero</th>{% endif %}
+              <th>Servicio</th>
+              <th>Estado</th>
+              <th>Origen</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appt in appointments %}
+            <tr class="hover">
+              <td>
+                <div class="font-mono text-sm">{{ appt.date|date:"d/m/Y" }}</div>
+                <div class="text-xs text-base-content/60">{{ appt.time|time:"H:i" }}</div>
+              </td>
+              <td>
+                <a href="{% url 'client-detail' appt.client.id %}" class="font-semibold hover:text-primary">
+                  {{ appt.client.full_name }}
+                </a>
+                <div class="text-xs text-base-content/60">{{ appt.client.phone }}</div>
+              </td>
+              {% if user.is_owner %}
+              <td class="text-sm">{{ appt.barber.full_name }}</td>
+              {% endif %}
+              <td class="text-sm">{{ appt.service.name|default:"–" }}</td>
+              <td>
+                <div id="status-{{ appt.id }}">
+                  <span class="badge badge-sm {{ appt.status_badge_class }}">{{ appt.get_status_display }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="badge badge-ghost badge-sm">{{ appt.source }}</span>
+              </td>
+              <td>
+                <div class="flex gap-1">
+                  <a href="{% url 'appointment-edit' appt.id %}" class="btn btn-ghost btn-xs">✏️</a>
+                  <div class="dropdown dropdown-end">
+                    <button tabindex="0" class="btn btn-ghost btn-xs">⚡</button>
+                    <ul tabindex="0" class="dropdown-content menu p-1 shadow bg-base-100 rounded-box w-44 border border-base-300 z-10">
+                      {% for val, label in appt.STATUSES %}
+                      <li>
+                        <button hx-post="{% url 'appointment-status' appt.id %}"
+                                hx-vals='{"status": "{{ val }}"}'
+                                hx-target="#status-{{ appt.id }}"
+                                hx-swap="innerHTML"
+                                class="text-sm">{{ label }}</button>
+                      </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="text-center py-12 text-base-content/50">
+                <div class="text-4xl mb-2">📭</div>
+                <p>No se encontraron citas</p>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  {% if is_paginated %}
+  <div class="flex justify-center">
+    <div class="join">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}" class="join-item btn btn-sm">«</a>
+      {% endif %}
+      <button class="join-item btn btn-sm btn-active">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</button>
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}" class="join-item btn btn-sm">»</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

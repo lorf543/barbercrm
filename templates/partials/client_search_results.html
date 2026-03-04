@@ -1,0 +1,20 @@
+<table class="table table-zebra">
+  <thead>
+    <tr><th>Cliente</th><th>Teléfono</th><th>Sucursal</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for client in clients %}
+    <tr class="hover">
+      <td class="font-semibold">{{ client.full_name }}</td>
+      <td class="font-mono text-sm">{{ client.phone }}</td>
+      <td class="text-sm">{{ client.branch.name|default:"–" }}</td>
+      <td>
+        <a href="{% url 'client-detail' client.id %}" class="btn btn-ghost btn-xs">👁️</a>
+        <a href="{% url 'client-edit' client.id %}" class="btn btn-ghost btn-xs">✏️</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4" class="text-center text-base-content/50 py-4">Sin resultados</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
